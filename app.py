@@ -161,21 +161,18 @@ def positive_number(value, label, maximum=MAX_GRAMS):
 
 def scale_recipe(recipe, body):
     mode = body.get("mode")
-    target = next((i for i in recipe["raw"] if i["name"] == body.get("ingredient")), None)
-    if target is None:
-        raise ApiError(400, "Ingredient is not in this recipe")
     if mode == "amount":
+        target = next((i for i in recipe["raw"] if i["name"] == body.get("ingredient")), None)
+        if target is None:
+            raise ApiError(400, "Ingredient is not in this recipe")
         amount = positive_number(body.get("amount"), "Amount")
         factor = amount / target["grams"]
-        scaled = [{**i, "grams": i["grams"] * factor} for i in recipe["raw"]]
     elif mode == "percent":
-        if target["kind"] == "flour":
-            raise ApiError(400, "Percentage mode applies to non-flour ingredients")
-        percent = positive_number(body.get("percent"), "Percentage", 1000)
-        new_grams = recipe["flour_total"] * percent / 100
-        scaled = [{**i, "grams": new_grams if i is target else i["grams"]} for i in recipe["raw"]]
+        # Scale the whole recipe: 200 doubles it, 50 halves it.
+        factor = positive_number(body.get("percent"), "Percentage", 1000) / 100
     else:
         raise ApiError(400, "Mode must be 'amount' or 'percent'")
+    scaled = [{**i, "grams": i["grams"] * factor} for i in recipe["raw"]]
     return {"id": recipe["id"], "name": recipe["name"], **derive(scaled)}
 
 

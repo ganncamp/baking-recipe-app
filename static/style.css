@@ -109,6 +109,7 @@ label { display: block; font-weight: 600; margin: 8px 0 4px; }
 table { border-collapse: collapse; width: 100%; background: var(--card); margin-top: 8px; }
 th, td { text-align: left; padding: 8px 12px; border: 1px solid var(--border); }
 td.num, th.num { text-align: right; }
+th.scaled, td.scaled { background: #fff3e0; font-weight: 600; }
 caption { text-align: left; font-weight: 600; padding: 4px 0; }
 
 .panel { background: var(--card); border: 2px solid var(--border); border-radius: 8px; padding: 16px; margin-top: 16px; }
