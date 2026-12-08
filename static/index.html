@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baker's Percentage Recipes</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Baker's Percentage Recipes</h1>
+    <div id="auth"></div>
+  </header>
+
+  <main>
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <section aria-labelledby="recipes-heading">
+      <h2 id="recipes-heading">Recipes</h2>
+      <p class="hint">Hover over a recipe to see its hydration. Select one to open it.</p>
+      <div id="recipe-list" class="cards"></div>
+      <div id="new-recipe-area"></div>
+    </section>
+
+    <section aria-labelledby="search-heading">
+      <h2 id="search-heading">Find recipes by ingredient</h2>
+      <div class="combo">
+        <label for="ingredient-input">Ingredient</label>
+        <input id="ingredient-input" type="text" role="combobox" aria-expanded="false" aria-controls="ingredient-listbox" aria-autocomplete="list" autocomplete="off">
+        <ul id="ingredient-listbox" role="listbox" hidden></ul>
+      </div>
+      <button id="search-button" type="button" disabled>Search</button>
+      <div id="search-results" aria-live="polite"></div>
+    </section>
+
+    <section id="detail" aria-labelledby="detail-heading" hidden></section>
+    <section id="editor" aria-labelledby="editor-heading" hidden></section>
+  </main>
+
+  <div id="tooltip" role="tooltip" hidden></div>
+  <div id="modal-backdrop" hidden>
+    <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">Delete recipe?</h2>
+      <p id="modal-text"></p>
+      <div class="row">
+        <button id="modal-confirm" type="button" class="danger">Delete</button>
+        <button id="modal-cancel" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
