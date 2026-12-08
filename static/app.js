@@ -284,13 +284,29 @@ function recipeTable(caption, ingredients) {
   return table;
 }
 
+function clearScaledColumn(table) {
+  table.querySelectorAll(".scaled").forEach((cell) => cell.remove());
+}
+
+// Adds one column to the right of the recipe table. Baker's percentages do not change when scaling.
+function addScaledColumn(table, scaledIngredients) {
+  clearScaledColumn(table);
+  table.querySelector("thead tr").append(el("th", { scope: "col", class: "num scaled", text: "Scaled grams" }));
+  const rows = table.querySelectorAll("tbody tr");
+  scaledIngredients.forEach((item, index) => {
+    rows[index].append(el("td", { class: "num scaled", text: formatNumber(item.grams) }));
+  });
+}
+
 function renderDetail(recipe) {
   const section = $("detail");
   section.hidden = false;
+  const table = recipeTable("Recipe in grams with baker's percentages", recipe.ingredients);
   section.replaceChildren(
     el("h2", { id: "detail-heading", text: recipe.name }),
     el("p", { text: recipe.notes || "No notes." }),
-    recipeTable("Recipe in grams with baker's percentages", recipe.ingredients),
+    scalePanel(recipe, table),
+    table,
     el("p", { id: "detail-totals", text: `Total flour: ${formatNumber(recipe.flour_total)} g. Hydration: ${formatNumber(recipe.hydration)}%.` })
   );
 
@@ -304,10 +320,9 @@ function renderDetail(recipe) {
       )
     );
   }
-  section.append(scalePanel(recipe));
 }
 
-function scalePanel(recipe) {
+function scalePanel(recipe, table) {
   const panel = el("div", { class: "panel", id: "scale-panel" }, el("h3", { text: "Scale this recipe" }));
   const form = el("form", { id: "scale-form" });
   const modeAmount = el("input", { type: "radio", name: "mode", id: "mode-amount", value: "amount", checked: "" });
@@ -317,18 +332,20 @@ function scalePanel(recipe) {
   const value = el("input", { id: "scale-value", name: "value", type: "number", step: "any" });
   const output = el("div", { id: "scale-output", "aria-live": "polite" });
 
-  function fillIngredients() {
+  const ingredientLabel = el("label", { for: "scale-ingredient", text: "Ingredient" });
+  for (const item of recipe.ingredients) select.append(el("option", { value: item.name, text: item.name }));
+
+  function updateMode() {
     const percentMode = modePercent.checked;
-    select.replaceChildren();
-    for (const item of recipe.ingredients) {
-      if (percentMode && item.kind === "flour") continue;
-      select.append(el("option", { value: item.name, text: item.name }));
-    }
-    valueLabel.textContent = percentMode ? "New baker's percentage (%)" : "Amount you have (g)";
+    ingredientLabel.hidden = percentMode;
+    select.hidden = percentMode;
+    valueLabel.textContent = percentMode
+      ? "Percentage of the original recipe (200 doubles it, 50 halves it)"
+      : "Amount you have (g)";
   }
-  modeAmount.addEventListener("change", fillIngredients);
-  modePercent.addEventListener("change", fillIngredients);
-  fillIngredients();
+  modeAmount.addEventListener("change", updateMode);
+  modePercent.addEventListener("change", updateMode);
+  updateMode();
 
   form.append(
     el(
@@ -338,9 +355,9 @@ function scalePanel(recipe) {
       modeAmount,
       el("label", { for: "mode-amount", text: "Amount of one ingredient" }),
       modePercent,
-      el("label", { for: "mode-percent", text: "New percentage of one ingredient" })
+      el("label", { for: "mode-percent", text: "Percentage of the whole recipe" })
     ),
-    el("label", { for: "scale-ingredient", text: "Ingredient" }),
+    ingredientLabel,
     select,
     valueLabel,
     value,
@@ -349,19 +366,19 @@ function scalePanel(recipe) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     output.replaceChildren();
+    clearScaledColumn(table);
     const mode = modePercent.checked ? "percent" : "amount";
     const number = value.value === "" ? null : Number(value.value);
-    const body = { mode, ingredient: select.value };
+    const body = { mode };
+    if (mode === "amount") body.ingredient = select.value;
     body[mode] = number;
     const result = await api("POST", `/api/recipes/${recipe.id}/scale`, body);
     if (!result.ok) {
       output.append(el("p", { class: "error-text", id: "scale-error", text: result.data.error || "Could not scale" }));
       return;
     }
-    output.append(recipeTable("Scaled amounts", result.data.ingredients));
-    output.append(
-      el("p", { text: `Total flour: ${formatNumber(result.data.flour_total)} g. Hydration: ${formatNumber(result.data.hydration)}%.` })
-    );
+    addScaledColumn(table, result.data.ingredients);
+    output.append(el("p", { id: "scale-summary", text: `Scaled total flour: ${formatNumber(result.data.flour_total)} g.` }));
   });
   panel.append(form, output);
   return panel;
