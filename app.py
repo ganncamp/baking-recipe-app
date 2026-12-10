@@ -402,6 +402,7 @@ class Handler(BaseHTTPRequestHandler):
             "name": recipe["name"],
             "hydration": recipe["hydration"],
             "ingredient_count": len(recipe["ingredients"]),
+            "flour_total": recipe["flour_total"],
         }
 
 

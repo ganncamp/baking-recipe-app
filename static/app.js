@@ -112,7 +112,7 @@ function recipeCard(recipe) {
     "button",
     { type: "button", class: "card", "data-recipe-id": String(recipe.id), onclick: () => openRecipe(recipe.id) },
     el("strong", { text: recipe.name }),
-    el("span", { text: `${recipe.ingredient_count} ingredients` })
+    el("span", { text: `${recipe.ingredient_count} ingredients, ${formatNumber(recipe.flour_total)} g flour` })
   );
   card.addEventListener("mouseenter", () => showTooltip(card, text));
   card.addEventListener("mouseleave", hideTooltip);
